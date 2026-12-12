@@ -153,21 +153,8 @@ pub fn search_field(ui: &mut Ui, text: &mut String, hint: &str) -> Response {
 /// Returns the id picked this frame.
 pub fn category_chips(ui: &mut Ui, chips: &[(String, String)], value: Option<&str>) -> Option<String> {
     let mut picked = None;
-    egui::ScrollArea::horizontal().id_salt("chips").max_height(48.0).show(ui, |ui| {
-        // A wheel cannot move a sideways row, so it does here.
-        let wheel: f32 = ui.input(|i| {
-            i.events
-                .iter()
-                .map(|e| match e {
-                    egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta, .. } => delta.y * 48.0,
-                    egui::Event::MouseWheel { delta, .. } => delta.y,
-                    _ => 0.0,
-                })
-                .sum()
-        });
-        if wheel != 0.0 && ui.rect_contains_pointer(ui.clip_rect()) {
-            ui.scroll_with_delta_animation(Vec2::new(wheel, 0.0), egui::style::ScrollAnimation::none());
-        }
+    // The wheel moves the chips, as nothing else scrolls sideways under them.
+    sideways(ui, "chips", 48.0, true, |ui| {
         ui.horizontal(|ui| {
             for (id, name) in chips {
                 let on = Some(id.as_str()) == value;
@@ -226,4 +213,46 @@ mod tests {
         assert_eq!(time_left(now + chrono::Duration::minutes(42), now), "42 min left");
         assert_eq!(time_left(now + chrono::Duration::minutes(135), now), "2 h 15 min left");
     }
+}
+
+/// A row that scrolls sideways with no scroll bar over its content, moved by
+/// dragging with the mouse, and with `wheel` also by the vertical wheel.
+///
+/// The offset is set on this area alone: egui's `scroll_with_delta` goes to
+/// every scroll area, which moved the other rows and the page as well. Its own
+/// drag scrolling never starts over clickable cards.
+pub fn sideways<R>(ui: &mut Ui, id: &str, max_height: f32, wheel: bool, add: impl FnOnce(&mut Ui) -> R) -> R {
+    let memory = ui.scope_id().with(("sideways", id));
+    let last: Option<(Rect, f32)> = ui.data(|d| d.get_temp(memory));
+    let mut area = egui::ScrollArea::horizontal()
+        .id_salt(id)
+        .max_height(max_height)
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden);
+    if let Some((rect, offset)) = last {
+        let (drag, scroll) = ui.input(|i| {
+            let from_here = i.pointer.press_origin().is_some_and(|p| rect.contains(p));
+            let drag = (i.pointer.primary_down() && i.pointer.is_decidedly_dragging() && from_here).then(|| i.pointer.delta().x);
+            let over = i.pointer.hover_pos().is_some_and(|p| rect.contains(p));
+            let scroll: f32 = i
+                .events
+                .iter()
+                .map(|e| match e {
+                    egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta, .. } => delta.y * 48.0,
+                    egui::Event::MouseWheel { delta, .. } => delta.y,
+                    _ => 0.0,
+                })
+                .sum();
+            (drag, if wheel && over { scroll } else { 0.0 })
+        });
+        let moved = drag.unwrap_or(0.0) + scroll;
+        if moved != 0.0 {
+            area = area.horizontal_scroll_offset((offset - moved).max(0.0));
+        }
+        if drag.is_some() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+        }
+    }
+    let out = area.show(ui, add);
+    ui.data_mut(|d| d.insert_temp(memory, (out.inner_rect, out.state.clamped_offset().x)));
+    out.inner
 }

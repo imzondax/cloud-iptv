@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 9 (1.0.5) - 2026-12-13
+
+- Rust preview: rows that scroll sideways no longer show a scroll bar over their content; drag them with the mouse, or use the wheel on category chips.
+
 ## Build 8 (1.0.5) - 2026-12-13
 
 - Rust preview: the window's title bar and its minimise, maximise and close buttons now match the app's dark theme.

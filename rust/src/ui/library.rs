@@ -332,7 +332,7 @@ impl LibraryTab {
         let mut seasons: Vec<i32> = episodes.iter().map(|e| e.season).collect::<HashSet<_>>().into_iter().collect();
         seasons.sort();
         let season = panel.season.filter(|s| seasons.contains(s)).unwrap_or(seasons[0]);
-        egui::ScrollArea::horizontal().id_salt("seasons").show(ui, |ui| {
+        widgets::sideways(ui, "seasons", f32::INFINITY, false, |ui| {
             ui.horizontal(|ui| {
                 for s in &seasons {
                     let on = *s == season;

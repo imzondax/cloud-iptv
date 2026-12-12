@@ -192,7 +192,7 @@ fn shelf(ui: &mut Ui, title: &str, count: usize, mut card: impl FnMut(&mut Ui, u
     ui.add_space(28.0);
     ui.label(theme::heading(title, 20.0));
     ui.add_space(14.0);
-    egui::ScrollArea::horizontal().id_salt(("shelf", title)).show(ui, |ui| {
+    widgets::sideways(ui, title, f32::INFINITY, false, |ui| {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = 16.0;
             for i in 0..count {
