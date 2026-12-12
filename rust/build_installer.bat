@@ -12,9 +12,10 @@ if not exist "target\release\libmpv-2.dll" (
     goto :fail
   )
 )
-rem A clean Windows may lack the VC++ runtime.
+rem A clean Windows may lack the VC++ runtime. Copied once: a running build
+rem has them loaded, so copying over them fails.
 for %%f in (msvcp140.dll vcruntime140.dll vcruntime140_1.dll) do (
-  copy /y "%SystemRoot%\System32\%%f" "target\release\" >nul || goto :fail
+  if not exist "target\release\%%f" copy /y "%SystemRoot%\System32\%%f" "target\release\" >nul || goto :fail
 )
 
 for /f "tokens=2 delims=: " %%v in ('findstr /b "version:" ..\pubspec.yaml') do set "VERSION=%%v"
