@@ -15,6 +15,7 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 libloading = "0.9.1"
 percent-encoding = "2"
 quick-xml = "0.36"
+raw-window-handle = "0.6"
 regex = "1"
 rusqlite = { version = "0.37", features = ["bundled"] }
 serde_json = "1"
@@ -23,4 +24,4 @@ ureq = "3"
 url = "2"
 
 [target."cfg(windows)".dependencies]
-windows-sys = { version = "0.60", features = ["Win32_Security_Cryptography", "Win32_Foundation"] }
+windows-sys = { version = "0.60", features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_Graphics_Dwm"] }

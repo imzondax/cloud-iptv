@@ -131,6 +131,7 @@ pub struct App {
 impl App {
     pub fn new(cc: &eframe::CreationContext) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
         theme::install(&cc.egui_ctx);
+        theme::title_bar(cc);
         let path = Database::app_support_dir().ok_or("no app data folder")?.join("cloud_iptv.sqlite");
         let db = Database::open(&path)?;
         let setting = |key| db.setting(key).ok().flatten();

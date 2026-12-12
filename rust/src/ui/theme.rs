@@ -192,3 +192,31 @@ pub fn switch(ui: &mut Ui, on: &mut bool, label: &str) -> Response {
     }
     response
 }
+
+/// Windows only: paints the native title bar in the app's ground colour, with
+/// dark-mode minimise, maximise and close buttons. The native frame stays, so
+/// Snap Layouts, resizing and the system menu keep working. Older Windows
+/// ignores the colours it does not know (the caption colour needs Windows 11).
+#[cfg(windows)]
+pub fn title_bar(cc: &eframe::CreationContext) {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use windows_sys::Win32::Graphics::Dwm::{
+        DWMWA_BORDER_COLOR, DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute,
+    };
+    let Ok(handle) = cc.window_handle() else { return };
+    let RawWindowHandle::Win32(win) = handle.as_raw() else { return };
+    let hwnd = win.hwnd.get() as windows_sys::Win32::Foundation::HWND;
+    // COLORREF is 0x00BBGGRR.
+    let colorref = |c: Color32| u32::from(c.r()) | u32::from(c.g()) << 8 | u32::from(c.b()) << 16;
+    let set = |attribute: i32, value: u32| {
+        // SAFETY: a live window handle, and a 4 byte value as each attribute expects.
+        unsafe { DwmSetWindowAttribute(hwnd, attribute as u32, (&raw const value).cast(), 4) };
+    };
+    set(DWMWA_USE_IMMERSIVE_DARK_MODE, 1);
+    set(DWMWA_CAPTION_COLOR, colorref(GROUND));
+    set(DWMWA_TEXT_COLOR, colorref(TEXT));
+    set(DWMWA_BORDER_COLOR, colorref(LINE));
+}
+
+#[cfg(not(windows))]
+pub fn title_bar(_: &eframe::CreationContext) {}

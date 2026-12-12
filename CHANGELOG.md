@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 8 (1.0.5) - 2026-12-13
+
+- Rust preview: the window's title bar and its minimise, maximise and close buttons now match the app's dark theme.
+
 ## Build 7 (1.0.5) - 2026-12-13
 
 - Rust preview: a faster Windows build of the app, installed beside the current one as Cloud IPTV (Rust preview).

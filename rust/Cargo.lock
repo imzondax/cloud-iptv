@@ -641,6 +641,7 @@ dependencies = [
  "libloading 0.9.1",
  "percent-encoding",
  "quick-xml 0.36.2",
+ "raw-window-handle",
  "regex",
  "rusqlite",
  "serde_json",
