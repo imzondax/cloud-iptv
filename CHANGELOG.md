@@ -1,5 +1,10 @@
 # Changelog
 
+## Build 7 (1.0.5) - 2026-12-13
+
+- Rust preview: a faster Windows build of the app, installed beside the current one as Cloud IPTV (Rust preview).
+- Rust preview: cleaner player controls, all on one row, with the title lined up with the back button.
+
 ## Build 6 (1.0.5) - 2026-11-15
 
 - The sync icon in Sources spins while a sync is running.
