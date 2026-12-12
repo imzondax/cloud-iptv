@@ -252,7 +252,13 @@ pub fn sideways<R>(ui: &mut Ui, id: &str, max_height: f32, wheel: bool, add: imp
             ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
         }
     }
-    let out = area.show(ui, add);
-    ui.data_mut(|d| d.insert_temp(memory, (out.inner_rect, out.state.clamped_offset().x)));
-    out.inner
+    // The visible part of the content: the area itself reaches the page's
+    // bottom, which made one drag move every row above it too.
+    let out = area.show(ui, |ui| {
+        let inner = add(ui);
+        (inner, ui.min_rect().intersect(ui.clip_rect()))
+    });
+    let (inner, rect) = out.inner;
+    ui.data_mut(|d| d.insert_temp(memory, (rect, out.state.clamped_offset().x)));
+    inner
 }

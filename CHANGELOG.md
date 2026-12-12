@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 10 (1.0.5) - 2026-12-13
+
+- Rust preview: dragging a row on Home moves only that row.
+
 ## Build 9 (1.0.5) - 2026-12-13
 
 - Rust preview: rows that scroll sideways no longer show a scroll bar over their content; drag them with the mouse, or use the wheel on category chips.
