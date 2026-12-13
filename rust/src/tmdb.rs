@@ -13,7 +13,7 @@ use crate::http::{Error, Http};
 use crate::models::CategoryKind;
 
 /// Keep in step with `version` in pubspec.yaml.
-pub const APP_VERSION: &str = "1.0.5";
+pub const APP_VERSION: &str = "1.0.6";
 pub const RELEASES_URL: &str = "https://github.com/imzondax/cloud-iptv/releases/latest";
 const LATEST_RELEASE: &str = "https://api.github.com/repos/imzondax/cloud-iptv/releases/latest";
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 15 (1.0.6) - 2026-12-13
+
+- Release 1.0.6: the first release of the Rust version.
+
 ## Build 14 (1.0.5) - 2026-12-13
 
 - The Rust version is now on the main branch, with its own installer.
