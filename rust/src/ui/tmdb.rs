@@ -29,8 +29,10 @@ type Slot<T> = Arc<Mutex<Option<T>>>;
 
 #[derive(Default)]
 pub struct Curated {
-    /// The generation and key the shelves were made for.
-    made_for: Option<(u64, String)>,
+    /// The catalog stamp and key the shelves were made for.
+    made_for: Option<(String, String)>,
+    /// The generation last looked at, so the stamp is read once per change.
+    seen: Option<u64>,
     job: Option<Slot<Outcome>>,
     pub shelves: Vec<Shelf>,
     pub error: Option<String>,
@@ -56,11 +58,18 @@ impl Curated {
                 Err(e) => self.error = Some(e),
             }
         }
-        let key = db.setting(KEY).ok().flatten().unwrap_or_default();
-        if self.made_for.as_ref().is_some_and(|(g, k)| *g == generation && *k == key) {
+        // The generation also rises for guide data and favourites, which do
+        // not change what matches; re-reading the catalog for those stalled Home.
+        if self.seen == Some(generation) {
             return;
         }
-        self.made_for = Some((generation, key.clone()));
+        self.seen = Some(generation);
+        let key = db.setting(KEY).ok().flatten().unwrap_or_default();
+        let stamp = (db.catalog_stamp().unwrap_or_default(), key.clone());
+        if self.made_for.as_ref() == Some(&stamp) {
+            return;
+        }
+        self.made_for = Some(stamp);
         if key.is_empty() {
             self.shelves.clear();
             self.error = None;
@@ -107,6 +116,7 @@ impl Curated {
     pub fn forget(&mut self, db: &Database) {
         let _ = db.save_setting(CACHE, "");
         self.made_for = None;
+        self.seen = None;
     }
 }
 

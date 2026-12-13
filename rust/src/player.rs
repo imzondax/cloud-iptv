@@ -155,7 +155,6 @@ pub struct PlayerState {
     pub position: f64,
     pub duration: f64,
     pub paused: bool,
-    pub muted: bool,
     pub volume: f64,
     /// A movie reached its end.
     pub completed: bool,
@@ -169,7 +168,6 @@ pub enum Event {
     Duration(f64),
     PausedForCache(bool),
     Pause(bool),
-    Mute(bool),
     Volume(f64),
     EndOfFile,
     /// The file failed to open or broke off.
@@ -220,6 +218,9 @@ impl Supervisor {
         self.state.notice = None;
         self.state.failed = false;
         self.state.completed = false;
+        // The last file's place, or the next title would be saved with it.
+        self.state.position = self.last_position;
+        self.state.duration = 0.0;
         self.load(now)
     }
 
@@ -295,7 +296,6 @@ impl Supervisor {
                 self.paused_for_cache = b;
                 self.update_buffering();
             }
-            Event::Mute(m) => self.state.muted = m,
             Event::Volume(v) => self.state.volume = v,
             Event::Pause(paused) => {
                 self.state.paused = paused;
@@ -402,7 +402,6 @@ impl Player {
             ("duration", mpv::FORMAT_DOUBLE),
             ("paused-for-cache", mpv::FORMAT_FLAG),
             ("pause", mpv::FORMAT_FLAG),
-            ("mute", mpv::FORMAT_FLAG),
             ("volume", mpv::FORMAT_DOUBLE),
         ]
         .into_iter()
@@ -446,10 +445,6 @@ impl Player {
 
     pub fn set_paused(&self, paused: bool) {
         self.mpv.set("pause", if paused { "yes" } else { "no" });
-    }
-
-    pub fn set_muted(&self, muted: bool) {
-        self.mpv.set("mute", if muted { "yes" } else { "no" });
     }
 
     pub fn set_volume(&self, volume: f64) {
@@ -529,7 +524,6 @@ fn run(mpv: &Mpv, commands: &Receiver<Command>, shared: &Mutex<PlayerState>, on_
                 ("volume", Some(v), _) => Some(Event::Volume(v)),
                 ("paused-for-cache", _, Some(f)) => Some(Event::PausedForCache(f)),
                 ("pause", _, Some(f)) => Some(Event::Pause(f)),
-                ("mute", _, Some(f)) => Some(Event::Mute(f)),
                 _ => None,
             },
             (_, _, Some(mpv::END_FILE_EOF)) => Some(Event::EndOfFile),
@@ -683,6 +677,11 @@ mod tests {
         let mut s = Supervisor::default();
         s.open(vec!["m".into()], false, None, t0);
         s.event(Event::Position(42.0), t0);
+        s.event(Event::Duration(600.0), t0);
+        // The next title starts clean, so it is never saved with this place.
+        let mut next = Supervisor { state: s.state.clone(), ..Supervisor::default() };
+        next.open(vec!["n".into()], false, None, t0);
+        assert_eq!((next.state.position, next.state.duration), (0.0, 0.0));
         s.event(Event::Error, t0);
         assert_eq!(s.next_deadline(), Some(t0 + ERROR_GRACE));
         s.tick(t0 + ERROR_GRACE);

@@ -1,5 +1,10 @@
 # Changelog
 
+## Build 13 (1.0.5) - 2026-12-13
+
+- Rust preview: a movie no longer picks up the previous movie's place when you leave it early.
+- Rust preview: Home no longer stutters while guide data arrives.
+
 ## Build 12 (1.0.5) - 2026-12-13
 
 - Rust preview: uses less memory for posters and logos.

@@ -138,19 +138,6 @@ pub struct EpgProgram {
     pub description: Option<String>,
 }
 
-/// What TMDB knows about a movie or series, under its title key. A row with
-/// only the key means TMDB found nothing, so the title is not asked again.
-#[derive(Debug, Clone, PartialEq)]
-pub struct TitleDetail {
-    pub key: String,
-    /// ISO 639-1 code of the original language, such as `en`.
-    pub language: Option<String>,
-    /// Production companies, comma separated.
-    pub studios: Option<String>,
-    /// The lowest age allowed to watch, from the Norwegian or US rating.
-    pub age_limit: Option<i64>,
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub struct StreamFallback {
     pub channel_id: String,

@@ -301,6 +301,13 @@ mod tests {
     }
 
     #[test]
+    fn the_version_matches_pubspec() {
+        let pubspec = include_str!("../../pubspec.yaml");
+        let line = pubspec.lines().find_map(|l| l.strip_prefix("version: ")).unwrap();
+        assert_eq!(line.split('+').next().unwrap().trim(), APP_VERSION, "update APP_VERSION with pubspec.yaml");
+    }
+
+    #[test]
     fn newer_versions() {
         assert!(is_newer_version("v1.10.0", "1.9.0"));
         assert!(is_newer_version("1.0.1", "1.0.0"));

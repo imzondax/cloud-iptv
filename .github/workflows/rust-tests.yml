@@ -1,0 +1,22 @@
+name: Rust tests
+
+# The Rust rewrite's tests, on every push that touches it. The four player
+# tests need libmpv-2.dll, which is not in the repo, so they are left out.
+on:
+  push:
+    paths: ["rust/**", "pubspec.yaml", ".github/workflows/rust-tests.yml"]
+  pull_request:
+    paths: ["rust/**", "pubspec.yaml"]
+
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: cargo test --release --lib --bins

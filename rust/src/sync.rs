@@ -380,6 +380,20 @@ mod tests {
     }
 
     #[test]
+    fn the_catalog_stamp_moves_with_syncs_and_category_rules_only() {
+        with_world(|w| {
+            let before = w.db.catalog_stamp().unwrap();
+            w.db.set_favorite("x", true).unwrap();
+            assert_eq!(w.db.catalog_stamp().unwrap(), before, "a favourite changes no catalog");
+            w.db.set_category_rule("1:vod:g", true, false).unwrap();
+            let hidden = w.db.catalog_stamp().unwrap();
+            assert_ne!(hidden, before);
+            w.db.mark_synced(w.id).unwrap();
+            assert_ne!(w.db.catalog_stamp().unwrap(), hidden);
+        });
+    }
+
+    #[test]
     fn staleness_drives_startup_sync() {
         let now = Utc.with_ymd_and_hms(2030, 1, 1, 0, 0, 0).unwrap();
         let at = |t: Option<DateTime<Utc>>| Source {

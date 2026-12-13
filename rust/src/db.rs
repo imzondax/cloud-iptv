@@ -663,6 +663,17 @@ impl Database {
         Ok(unique_by_id(picks, |c| &c.id).into_iter().take(limit).collect())
     }
 
+    /// Changes when the shown catalog may have: a sync, or a hidden, locked or
+    /// unlocked category. Cheap, unlike reading the catalog to find out.
+    pub fn catalog_stamp(&self) -> Result<String> {
+        self.0.query_row(
+            "SELECT IFNULL((SELECT group_concat(id || ':' || IFNULL(last_synced_at, '')) FROM sources), '') || '|' || \
+             IFNULL((SELECT group_concat(category_id || hidden || locked) FROM category_rules), '')",
+            [],
+            |r| r.get(0),
+        )
+    }
+
     /// Id, title and year of every shown movie or series, for TMDB matching.
     pub fn catalog_titles(&self, kind: CategoryKind) -> Result<Vec<crate::tmdb::CatalogTitle>> {
         let table = if kind == CategoryKind::Series { "series_items" } else { "vod_items" };
@@ -791,27 +802,6 @@ impl Database {
     pub fn save_setting(&self, key: &str, value: &str) -> Result<()> {
         self.0.execute("INSERT OR REPLACE INTO settings VALUES (?1, ?2)", [key, value])?;
         Ok(())
-    }
-
-    // TMDB details. `catalogTitles` and `libraryTitles` come with the TMDB port.
-
-    pub fn title_details(&self) -> Result<HashMap<String, TitleDetail>> {
-        self.0
-            .prepare_cached("SELECT * FROM title_details")?
-            .query_map([], |r| {
-                Ok((r.get(0)?, TitleDetail { key: r.get(0)?, language: r.get(1)?, studios: r.get(2)?, age_limit: r.get(3)? }))
-            })?
-            .collect()
-    }
-
-    pub fn save_title_details(&self, details: &[TitleDetail]) -> Result<()> {
-        let tx = self.0.unchecked_transaction()?;
-        let mut insert = tx.prepare_cached("INSERT OR REPLACE INTO title_details VALUES (?1, ?2, ?3, ?4)")?;
-        for d in details {
-            insert.execute(params![d.key, d.language, d.studios, d.age_limit])?;
-        }
-        drop(insert);
-        tx.commit()
     }
 }
 
