@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 14 (1.0.5) - 2026-12-13
+
+- The Rust version is now on the main branch, with its own installer.
+
 ## Build 13 (1.0.5) - 2026-12-13
 
 - Rust preview: a movie no longer picks up the previous movie's place when you leave it early.

@@ -27,6 +27,13 @@ For an MSIX package: `dart run msix:create`, which writes
 signed with a self-signed test certificate, so set `certificate_path` and
 `certificate_password` under `msix_config` for real deployments.
 
+## Rust version
+
+`rust/` is a rewrite of the app in Rust, for Windows. `rust\build_installer.bat`
+builds it and produces `build\installer\CloudIPTV_Rust_Setup.exe`. It needs
+Inno Setup 6 and `libmpv-2.dll`, taken from the Flutter build or copied into
+`rust\target\release` by hand. Run its tests with `cargo test` in `rust/`.
+
 ## Tests
 
     flutter test
