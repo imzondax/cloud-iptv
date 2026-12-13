@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 12 (1.0.5) - 2026-12-13
+
+- Rust preview: uses less memory for posters and logos.
+
 ## Build 11 (1.0.5) - 2026-12-13
 
 - Rust preview: sharper channel logos and posters.

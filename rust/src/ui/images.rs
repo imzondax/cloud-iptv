@@ -9,8 +9,9 @@ use std::sync::{Arc, Condvar, Mutex};
 use eframe::egui::{self, ColorImage, TextureHandle, TextureOptions};
 
 const WORKERS: usize = 6;
-/// About 300 KB each once shrunk, so at most around 150 MB.
-const KEEP: usize = 500;
+/// Up to 300 x 450 x 4 bytes, plus a third for mipmaps: about 720 KB each, so
+/// at most around 180 MB. Still far more than one screen of posters.
+const KEEP: usize = 250;
 const MAX_BYTES: u64 = 8 * 1024 * 1024;
 /// Shrunk to fit, which is enough for a 200 point wide poster on a 1.5x screen.
 const MAX_SIZE: (u32, u32) = (300, 450);
