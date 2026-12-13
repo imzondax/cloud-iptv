@@ -14,6 +14,8 @@ const KEEP: usize = 500;
 const MAX_BYTES: u64 = 8 * 1024 * 1024;
 /// Shrunk to fit, which is enough for a 200 point wide poster on a 1.5x screen.
 const MAX_SIZE: (u32, u32) = (300, 450);
+/// Mipmapped, so a 300 px image drawn at 50 px stays crisp rather than grainy.
+const SMOOTH: TextureOptions = TextureOptions { mipmap_mode: Some(egui::TextureFilter::Linear), ..TextureOptions::LINEAR };
 
 enum Entry {
     Loading,
@@ -101,7 +103,7 @@ impl Images {
         let done: Vec<_> = std::mem::take(&mut *self.queue.done.lock().unwrap());
         for (url, image) in done {
             let entry = match image {
-                Some(image) => Entry::Ready(ctx.load_texture(&url, image, TextureOptions::LINEAR)),
+                Some(image) => Entry::Ready(ctx.load_texture(&url, image, SMOOTH)),
                 None => Entry::Failed,
             };
             self.entries.insert(url.clone(), entry);
@@ -133,7 +135,14 @@ fn decode(bytes: &[u8]) -> Option<ColorImage> {
     limits.max_image_height = Some(8192);
     limits.max_alloc = Some(256 * 1024 * 1024);
     reader.limits(limits);
-    let image = reader.decode().ok()?.thumbnail(MAX_SIZE.0, MAX_SIZE.1).to_rgba8();
+    let image = reader.decode().ok()?;
+    // A proper filter rather than `thumbnail`'s fast one, and never enlarged.
+    let image = if image.width() > MAX_SIZE.0 || image.height() > MAX_SIZE.1 {
+        image.resize(MAX_SIZE.0, MAX_SIZE.1, image::imageops::FilterType::CatmullRom)
+    } else {
+        image
+    }
+    .to_rgba8();
     let size = [image.width() as usize, image.height() as usize];
     Some(ColorImage::from_rgba_unmultiplied(size, image.as_raw()))
 }
@@ -164,6 +173,9 @@ mod tests {
         big.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).unwrap();
         let shrunk = decode(&png).unwrap();
         assert_eq!(shrunk.size(), [300, 450]);
+        let mut small = Vec::new();
+        image::RgbaImage::new(64, 32).write_to(&mut std::io::Cursor::new(&mut small), image::ImageFormat::Png).unwrap();
+        assert_eq!(decode(&small).unwrap().size(), [64, 32], "small logos keep their size");
     }
 
     #[test]

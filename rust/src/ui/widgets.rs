@@ -69,6 +69,8 @@ pub fn channel_logo(ui: &mut Ui, images: &mut Images, channel: &PlaylistChannel,
             ui.painter().rect_filled(rect, radius, theme::RAISED);
             let inner = rect.shrink(4.0);
             let fitted = Rect::from_center_size(inner.center(), super::images::contain_size(&texture, inner.size()));
+            // On whole pixels, or the logo is resampled across pixel edges and blurs.
+            let fitted = egui::emath::GuiRounding::round_to_pixels(fitted, ui.pixels_per_point());
             ui.painter().image(texture.id(), fitted, Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
         }
         None => {

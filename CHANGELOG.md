@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 11 (1.0.5) - 2026-12-13
+
+- Rust preview: sharper channel logos and posters.
+
 ## Build 10 (1.0.5) - 2026-12-13
 
 - Rust preview: dragging a row on Home moves only that row.
